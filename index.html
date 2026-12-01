@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="he">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>UM Intense References</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Assistant:wght@400;600&display=swap">
+<style>
+/* Layout: a shared decision ledger. Filter rail on top, numbered rows (screens, notes, votes), a live tally per row. */
+:root{
+  --bg:#f3f4f2; --paper:#ffffff; --ink:#18242b; --muted:#4f5b61; --line:#d9dedd;
+  --pick:#93400f; --pick-bg:#f8e9df; --yes:#1f6b4f; --yes-bg:#dcefe6; --maybe:#6a5007; --maybe-bg:#f4ecd2; --no:#8b2e2e; --no-bg:#f3dede;
+  --display:"Heebo","Arial Hebrew",system-ui,sans-serif; --text:"Assistant","Arial Hebrew",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11181c; --paper:#182227; --ink:#e7ecec; --muted:#9aa8ad; --line:#2b383e;
+  --pick:#f0995f; --pick-bg:#3a2619; --yes:#7fd1ad; --yes-bg:#183229; --maybe:#e6c766; --maybe-bg:#33301b; --no:#f0a0a0; --no-bg:#3a1f1f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181c; --paper:#182227; --ink:#e7ecec; --muted:#9aa8ad; --line:#2b383e;
+  --pick:#f0995f; --pick-bg:#3a2619; --yes:#7fd1ad; --yes-bg:#183229; --maybe:#e6c766; --maybe-bg:#33301b; --no:#f0a0a0; --no-bg:#3a1f1f; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--text);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 120px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1240px;margin:0 auto}
+header.top{padding-block:28px 20px;display:grid;gap:12px}
+.toprow{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.brandline{font-family:var(--display);font-weight:700;font-size:13px;color:var(--muted);letter-spacing:.02em}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--paper)}
+.lang button{font:700 13px/1 var(--display);padding:8px 14px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+h1{font-family:var(--display);font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1.1;margin:0;text-wrap:balance}
+.lede{max-width:72ch;color:var(--muted);margin:0}
+.how{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--muted);margin:0;padding:0;list-style:none}
+.how b{color:var(--ink)}
+.status{font-size:14px;margin:0;padding:10px 12px;border-radius:8px;background:var(--paper);border:1px solid var(--line)}
+.status b{font-family:var(--display)}
+.picks{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:grid;gap:6px}
+.picks h2{font-family:var(--display);font-size:17px;margin:0}
+.picks p{margin:0;max-width:85ch}
+.pickmark{display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;color:var(--pick);background:var(--pick-bg);border-radius:4px;padding:1px 7px;margin-inline-start:6px;vertical-align:2px}
+.kind{display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;line-height:1;border-radius:4px;padding:5px 8px;margin-inline-end:8px;vertical-align:3px;white-space:nowrap}
+.kind.k-L{background:var(--ink);color:var(--bg)}
+.kind.k-N{border:1px solid var(--muted);color:var(--muted)}
+.kind.k-H{background:var(--yes-bg);color:var(--yes)}
+.kind.k-U{background:var(--pick-bg);color:var(--pick)}
+.filter{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filter .fl{font-family:var(--display);font-size:13px;color:var(--muted);margin-inline-end:4px}
+.chipbtn{font:600 14px/1 var(--display);padding:9px 12px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.chipbtn .c{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500;margin-inline-start:4px}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chipbtn[aria-pressed="true"] .c{color:inherit;opacity:.75}
+.addbtn{margin-inline-start:auto;font:700 14px/1 var(--display);padding:10px 14px;border-radius:99px;border:1px solid var(--pick);background:var(--pick-bg);color:var(--pick);cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--pick);outline-offset:2px}
+
+section.group{margin-top:40px}
+.ghead{display:grid;gap:4px;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+.ghead.strong{border-bottom-width:4px}
+.ghead h2{font-family:var(--display);font-weight:800;font-size:24px;margin:0}
+.ghead p{margin:0;color:var(--muted);max-width:78ch}
+.visual-only{display:inline-block;font-family:var(--display);font-weight:700;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 7px;margin-inline-start:8px;vertical-align:4px}
+.insight{background:var(--paper);border:1px solid var(--line);border-inline-start:4px solid var(--ink);border-radius:8px;padding:14px 16px;margin-top:14px;display:grid;gap:6px}
+.insight h3{font-family:var(--display);font-size:16px;margin:0}
+.insight ul{margin:0;padding-inline-start:18px;display:grid;gap:3px;max-width:88ch}
+
+.row{display:grid;grid-template-columns:52px minmax(0,1.25fr) minmax(0,1.55fr) 150px;gap:20px;padding:22px 0;border-bottom:1px solid var(--line);align-items:start}
+.row.k-L{grid-template-columns:52px minmax(0,1.7fr) minmax(0,1.3fr) 150px}
+.num{font-family:var(--display);font-weight:800;font-size:20px;line-height:1;padding-top:2px;font-variant-numeric:tabular-nums}
+.row.is-pick .num{color:var(--pick)}
+.shots{display:grid;gap:8px;align-items:start}
+.shots.n2{grid-template-columns:1fr 1fr}
+.shots.n3{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) minmax(0,1fr)}
+.shots figure{margin:0;min-width:0}
+.shots button{all:unset;cursor:zoom-in;display:block;border-radius:6px;overflow:hidden;border:1px solid var(--line);background:var(--paper)}
+.shots img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.shots.n3 figure:nth-child(n+2) img{aspect-ratio:9/16}
+.shots figcaption{font-size:11px;color:var(--muted);font-family:var(--display);padding:3px 2px 0}
+.linkcard{display:grid;gap:4px;padding:16px;border:1px dashed var(--line);border-radius:6px;background:var(--paper);min-width:0}
+.linkcard .dom{font-family:var(--display);font-weight:700;font-size:18px;overflow-wrap:anywhere}
+.linkcard a{color:var(--ink);overflow-wrap:anywhere;font-size:13px}
+.info{display:grid;gap:8px;min-width:0}
+.info h3{font-family:var(--display);font-weight:700;font-size:19px;margin:0;line-height:1.35}
+.info h3 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:3px}
+.src{font-size:12px;color:var(--muted);font-family:var(--display);margin:0;overflow-wrap:anywhere}
+.what{margin:0;color:var(--muted)}
+.tt{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;margin:4px 0 0}
+.tt dt{font-family:var(--display);font-weight:700;font-size:13px;padding-top:2px;white-space:nowrap}
+.tt dt.take{color:var(--yes)} .tt dt.avoid{color:var(--no)}
+.tt dd{margin:0}
+.rec{font-size:14px;margin:0}
+.rec b{font-family:var(--display)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12px;font-family:var(--display);font-weight:500;border:1px solid var(--line);border-radius:99px;padding:1px 9px;color:var(--muted)}
+.added-by{font-size:12px;color:var(--muted);font-family:var(--display);margin:0}
+.del{font:600 12px/1 var(--display);background:none;border:0;color:var(--no);cursor:pointer;padding:4px 0;justify-self:start}
+.vote{display:grid;gap:6px;align-content:start}
+.vote .vl{font-size:12px;color:var(--muted);font-family:var(--display)}
+.vote button.v{font:600 14px/1 var(--display);padding:9px 10px;border-radius:6px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer;text-align:center}
+.vote button.v:hover{border-color:var(--ink)}
+.vote button.v[aria-pressed="true"][data-v="yes"]{background:var(--yes-bg);border-color:var(--yes);color:var(--yes)}
+.vote button.v[aria-pressed="true"][data-v="maybe"]{background:var(--maybe-bg);border-color:var(--maybe);color:var(--maybe)}
+.vote button.v[aria-pressed="true"][data-v="no"]{background:var(--no-bg);border-color:var(--no);color:var(--no)}
+.vote button.v:disabled{opacity:.5;cursor:not-allowed}
+.who{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.who span{font-size:12px;font-family:var(--display);border-radius:4px;padding:2px 6px;line-height:1.3}
+.who .yes{background:var(--yes-bg);color:var(--yes)} .who .maybe{background:var(--maybe-bg);color:var(--maybe)} .who .no{background:var(--no-bg);color:var(--no)}
+
+.bar{position:fixed;inset:auto 0 0 0;background:var(--ink);color:var(--bg);padding:12px max(16px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));z-index:5}
+.bar .in{max-width:1240px;margin:0 auto;display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap}
+.bar output{flex:1 1 320px;min-width:0;font-size:14px;line-height:1.4}
+.bar button{font:700 14px/1 var(--display);padding:11px 16px;border-radius:6px;border:0;background:var(--bg);color:var(--ink);cursor:pointer}
+
+.next{margin-top:48px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px 22px;display:grid;gap:8px}
+.next h2{font-family:var(--display);font-size:20px;margin:0}
+.next ol{margin:0;padding-inline-start:20px;display:grid;gap:4px}
+.foot{color:var(--muted);font-size:13px;margin-top:20px}
+
+dialog{border:0;padding:0;background:transparent;max-width:min(1400px,96vw);max-height:94vh}
+dialog::backdrop{background:rgba(8,12,14,.86)}
+dialog img{display:block;max-width:100%;max-height:88vh;height:auto;border-radius:6px}
+dialog.tall{overflow:auto} dialog.tall img{max-height:none;width:min(420px,90vw)}
+dialog .x{position:absolute;top:8px;inset-inline-start:8px;font:700 14px/1 var(--display);padding:9px 12px;border-radius:6px;border:0;background:#fff;color:#111;cursor:pointer}
+dialog.form{background:var(--paper);color:var(--ink);border-radius:12px;padding:22px;width:min(560px,94vw)}
+dialog.form h2{font-family:var(--display);margin:0 0 4px;font-size:20px}
+dialog.form p{margin:0 0 14px;color:var(--muted);font-size:14px}
+dialog.form form{display:grid;gap:12px}
+dialog.form label{display:grid;gap:4px;font-family:var(--display);font-weight:600;font-size:14px}
+dialog.form input,dialog.form select,dialog.form textarea{font:400 15px/1.4 var(--text);padding:10px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+dialog.form textarea{min-height:90px;resize:vertical}
+dialog.form .actions{display:flex;gap:10px;justify-content:flex-start;flex-wrap:wrap}
+dialog.form .actions button{font:700 14px/1 var(--display);padding:11px 16px;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:var(--paper);color:var(--ink)}
+dialog.form .actions button[type=submit]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+dialog.form .err{color:var(--no);font-size:14px;min-height:1.2em;margin:0}
+
+@media (max-width:860px){
+  .row,.row.k-L{grid-template-columns:40px minmax(0,1fr);gap:14px}
+  .shots,.info,.vote{grid-column:2}
+  .vote{grid-template-columns:auto repeat(3,1fr);align-items:center}
+  .vote .who{grid-column:1/-1}
+  .addbtn{margin-inline-start:0}
+  .filter{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .filter::-webkit-scrollbar{display:none}
+  .filter .fl{display:none}
+  .chipbtn,.addbtn{flex:0 0 auto}
+}
+@media (prefers-reduced-motion:no-preference){.vote button.v,.chipbtn{transition:background .15s,border-color .15s}}
+</style>
+
+<div class="wrap" id="app">
+  <header class="top">
+    <div class="toprow"><span class="brandline">unifiedmeds · UM Intense</span>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="he" aria-pressed="false">עברית</button><button type="button" data-lang="en" aria-pressed="false">English</button></div></div>
+    <h1 data-t="h1"></h1>
+    <p class="lede" data-t="lede"></p>
+    <ul class="how" id="how"></ul>
+    <p class="status" id="status" aria-live="polite"></p>
+    <ul class="how" id="legend"></ul>
+    <div class="picks"><h2><span data-t="picksH"></span><span class="pickmark" data-t="pickMark"></span></h2><p data-t="picks1"></p><p data-t="picks2"></p></div>
+  </header>
+  <nav class="filter" aria-label="Filter" id="filter"></nav>
+  <main id="groups"></main>
+  <section class="next"><h2 data-t="nextH"></h2><ol id="nextList"></ol></section>
+  <p class="foot" data-t="foot"></p>
+</div>
+
+<div class="bar" role="region" aria-label="Summary"><div class="in"><output id="sum" aria-live="polite"></output><button id="send" type="button" hidden></button><button id="copy" type="button" hidden></button></div></div>
+
+<dialog id="lb"><button type="button" class="x" id="lbclose"></button></dialog>
+
+<dialog id="addDlg" class="form" aria-labelledby="addH">
+  <h2 id="addH" data-t="addH"></h2>
+  <p data-t="addP"></p>
+  <form id="addForm" novalidate>
+    <label><span data-t="fUrl"></span><input id="fUrl" type="url" required placeholder="https://" dir="ltr"></label>
+    <label><span data-t="fTitle"></span><input id="fTitle" type="text" maxlength="80"></label>
+    <label><span data-t="fKind"></span><select id="fKind"><option value="L" data-t="kindL"></option><option value="N" data-t="kindN"></option></select></label>
+    <label><span data-t="fNote"></span><textarea id="fNote" maxlength="600"></textarea></label>
+    <p class="err" id="fErr" aria-live="polite"></p>
+    <div class="actions"><button type="submit" data-t="fSave"></button><button type="button" id="fCancel" data-t="fCancel"></button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+"use strict";
+var UI={
+he:{h1:'רפרנסים לעמוד הנחיתה "Performance. Desire. Pleasure."',
+lede:'אנחנו מעצבים את עמוד הנחיתה של הקמפיין הראשון של unifiedmeds. לפני שמתחילים לעצב, בוחרים ביחד רפרנסים. העיקר: 12 עמודי נחיתה אמיתיים שמודעות ממומנות ב־Meta מובילות אליהם (קבוצה א). אחריהם אתרים להשראה חזותית, ואלמנטים מה־hub של המותג. כל הצילומים מ־01.12.2026.',
+how:['<b>לחיצה על צילום</b> מגדילה אותו.','<b>שם האתר</b> פותח אותו בלשונית חדשה.','<b>בכל שורה</b> מסמנים אוהב, אולי או לא. הבחירה נשמרת עם השם שלך, וכולם רואים אותה.','<b>"הוספת רפרנס"</b> מוסיף עמוד שאחד מאיתנו אוהב.'],
+legend:[['L','עמוד נחיתה ממודעה','יעד של מודעה ממומנת ב־Meta. ממנו לוקחים מבנה ומראה.'],['N','אתר · השראה בלבד','דף בית או עמוד מוצר. ממנו לוקחים רק מראה.'],['H','מה־hub של המותג','אלמנט שכבר עוצב.'],['U','הוספנו בעצמנו','רפרנס שאחד מאיתנו הוסיף.']],
+kindL:'עמוד נחיתה ממודעה',kindN:'אתר · השראה בלבד',kindH:'מה־hub של המותג',kindU:'הוספנו בעצמנו',
+picksH:'המלצת הסטודיו',pickMark:'מומלץ',
+picks1:'<b>למבנה של עמוד הנחיתה:</b> L1 Eight Sleep Snoring (בעיה אישית ורגישה שמסופרת ברוגע, דרך הזוג ועם נתונים), L3 AG1 Pro (שלושה רכיבים בלשוניות, בדיוק כמו UM Intense), L7 Hims (השאלון מתחיל כבר בכניסה), L9 LELO (תשוקה שעוברת את Meta, כפתור אחד).',
+picks2:'<b>לשפה החזותית:</b> 8 Polpharma (פארמה שנראית כמו אמנות, וצורה אחת שמחזיקה את כל העמוד: אצלנו הקפסולה), 9 Eight Sleep (תשוקה דרך חומר, צבע ואור), 11 Jacquemus ו־14 Hinge (כיוון הצילום), 15 Break Point (טקסט שנחשף בגלילה), 18 Apple (ניווט פנימי וכפתור שתמיד זמין). לאופציה עם פרלקסה: 17 Igloo או 16 Casa Momo.',
+show:'להציג:',fAll:'הכול',fL:'עמודי נחיתה',fN:'השראה',fH:'hub',fU:'שהוספנו',addBtn:'+ הוספת רפרנס',
+take:'לקחת',avoid:'לא',yourChoice:'הבחירה שלך',yes:'אוהב',maybe:'אולי',no:'לא',keep:'לשמור',change:'לשנות',drop:'לוותר',
+cap:{d:'דסקטופ',m:'מובייל',full:'כל העמוד',fulld:'כל העמוד (דסקטופ)',dOnly:'דסקטופ (המובייל נחסם)',scroll:'אחרי גלילה'},
+nextH:'מה קורה אחרי הבחירות',next:['סוגרים ביחד 3 עד 6 רפרנסים.','כותבים תקציר כיוון אמנותי של עמוד אחד: תחושה, צבע, טיפוגרפיה, צילום, תנועה וניווט.','מציגים 2 או 3 סקיצות כיוון לעמוד, ואחת מהן עם פרלקסה.'],
+foot:'הצילומים צולמו ב־01.12.2026 ברוחב 1440 ו־390. חלונות קוקיז ומבצע הוסתרו לצורך הצילום בלבד. האתרים והצילומים שייכים לבעליהם ומוצגים כרפרנס לעבודה בלבד.',
+addH:'הוספת רפרנס',addP:'עמוד שאחד מאיתנו אוהב. עדיף עמוד נחיתה שמודעה מובילה אליו.',fUrl:'קישור לעמוד',fTitle:'שם קצר (לא חובה)',fKind:'סוג',fNote:'מה אהבת בו?',fSave:'שמירה',fCancel:'ביטול',
+errUrl:'צריך קישור מלא שמתחיל ב־https://',errSave:'השמירה לא הצליחה. נסו שוב.',errFull:'המאגר מלא. כתבו לאבי.',
+addedBy:'הוסיף/ה: ',del:'מחיקה',you:'את/ה',someone:'מישהו',
+stLoading:'מתחבר לשמירה המשותפת...',stOn:'<b>הבחירות נשמרות עם השם שלך, וכולם רואים אותן.</b> ',stVoters:'סימנו עד עכשיו: ',stRead:'<b>אפשר לראות, אבל לא לסמן מכאן.</b> כדי לסמן ולהוסיף רפרנסים, בקשו מאבי הזמנה במייל עם הרשאת עריכה. בינתיים אפשר לסמן לעצמך וללחוץ "העתק את הבחירות".',stOff:'<b>השמירה המשותפת לא זמינה כאן.</b> אפשר לסמן לעצמך וללחוץ "העתק את הבחירות", ולשלוח לאבי.',
+sumNone:'עוד לא סימנת כלום.',sumMine:'הבחירות שלך: ',copy:'העתק את הבחירות',copied:'הועתק',selectManual:'סמנתי, העתק ידנית',
+send:'שליחת הבחירות לאבי',sendSubj:'בחירות רפרנסים · UM Intense',addedRefs:'רפרנסים שהוספתי: ',
+stWeb:'<b>מסמנים בעמוד, ובסוף לוחצים "שליחת הבחירות לאבי".</b> הבחירות נשמרות בדפדפן שלך עד שתשלח. אפשר גם להוסיף רפרנס, והוא יישלח יחד עם הבחירות.',
+gUempty:'עוד לא נוסף כאן כלום. לחצו "הוספת רפרנס".',close:'סגור',zoom:'הגדלת צילום: '},
+en:{h1:'References for the "Performance. Desire. Pleasure." landing page',
+lede:'We are designing the landing page for the first unifiedmeds campaign. Before any design, we pick references together. The core: 12 real landing pages that paid Meta ads lead to (group A). After them, sites for visual inspiration only, and elements from the brand hub. All screenshots from 1 Dec 2026.',
+how:['<b>Click a screenshot</b> to enlarge it.','<b>The site name</b> opens it in a new tab.','<b>On each row</b> mark Love, Maybe or No. Your choice is saved with your name and everyone sees it.','<b>"Add a reference"</b> adds a page one of us loves.'],
+legend:[['L','Paid-ad landing page','Destination of a paid Meta ad. Take structure and look.'],['N','Website · inspiration only','Home or product page. Take the look only.'],['H','From the brand hub','An element already designed.'],['U','Added by us','A reference one of us added.']],
+kindL:'Paid-ad landing page',kindN:'Website · inspiration only',kindH:'From the brand hub',kindU:'Added by us',
+picksH:'Studio picks',pickMark:'Pick',
+picks1:'<b>For landing-page structure:</b> L1 Eight Sleep Snoring (a personal, sensitive problem told calmly, through the couple and with data), L3 AG1 Pro (three ingredients in tabs, exactly like UM Intense), L7 Hims (the assessment starts in the hero), L9 LELO (desire that passes Meta, one button).',
+picks2:'<b>For the visual language:</b> 8 Polpharma (pharma that feels like art, one shape carries the page: for us, the capsule), 9 Eight Sleep (desire through material, colour and light), 11 Jacquemus and 14 Hinge (photo direction), 15 Break Point (copy revealed on scroll), 18 Apple (in-page navigation and an always-ready button). For the parallax option: 17 Igloo or 16 Casa Momo.',
+show:'Show:',fAll:'All',fL:'Landing pages',fN:'Inspiration',fH:'Hub',fU:'Added',addBtn:'+ Add a reference',
+take:'Take',avoid:'Avoid',yourChoice:'Your choice',yes:'Love',maybe:'Maybe',no:'No',keep:'Keep',change:'Change',drop:'Drop',
+cap:{d:'Desktop',m:'Mobile',full:'Full page',fulld:'Full page (desktop)',dOnly:'Desktop (mobile was blocked)',scroll:'After scrolling'},
+nextH:'What happens after the votes',next:['We agree on 3 to 6 references together.','A one-page art-direction brief: feel, colour, type, photography, motion and navigation.','2 or 3 direction comps for the page, one of them with parallax.'],
+foot:'Screenshots taken on 1 Dec 2026 at 1440 and 390 wide. Cookie and promo pop-ups were hidden for the capture only. The sites and images belong to their owners and are shown as working references only.',
+addH:'Add a reference',addP:'A page one of us loves. Best: a landing page that an ad leads to.',fUrl:'Page link',fTitle:'Short name (optional)',fKind:'Type',fNote:'What do you like about it?',fSave:'Save',fCancel:'Cancel',
+errUrl:'Use a full link starting with https://',errSave:'Saving failed. Try again.',errFull:'The store is full. Tell Avi.',
+addedBy:'Added by ',del:'Delete',you:'you',someone:'Someone',
+stLoading:'Connecting to shared saving...',stOn:'<b>Your choices are saved with your name, and everyone sees them.</b> ',stVoters:'Voted so far: ',stRead:'<b>You can view, but not vote from here.</b> To vote and add references, ask Avi for an email invite with edit access. Meanwhile, mark for yourself and press "Copy my choices".',stOff:'<b>Shared saving is not available here.</b> Mark for yourself, press "Copy my choices" and send it to Avi.',
+sumNone:'You have not marked anything yet.',sumMine:'Your choices: ',copy:'Copy my choices',copied:'Copied',selectManual:'Selected, copy by hand',
+send:'Send my choices to Avi',sendSubj:'Reference choices · UM Intense',addedRefs:'References I added: ',
+stWeb:'<b>Mark on the page, then press "Send my choices to Avi".</b> Your choices stay in your browser until you send them. You can also add a reference, and it is sent with your choices.',
+gUempty:'Nothing added yet. Press "Add a reference".',close:'Close',zoom:'Enlarge screenshot: '}};
+
+var GROUPS=[
+{id:'L',kind:'L',strong:true,he:['א. עמודי נחיתה שיווקיים ממודעות ממומנות','כל עמוד כאן נמצא ב־Meta Ad Library (ארה״ב, מודעה פעילה, 01.12.2026) כיעד של לחיצה על מודעה. לכל אחד: דסקטופ, מובייל, וכל העמוד במובייל. רוב התנועה תגיע מהדפדפן של Meta בטלפון, אז המובייל הוא העיקר.'],en:['A. Paid-ad landing pages','Each page here was found in Meta Ad Library (US, active ad, 1 Dec 2026) as the destination of an ad click. Each has desktop, mobile and the full mobile page. Most traffic will come from the Meta in-app browser on phones, so mobile matters most.'],
+insight:{he:['מה למדנו מ־Meta Ad Library',['חיפשנו "tadalafil", "sildenafil" ו־"PT-141": לא נמצאה אף מודעה פעילה בארה״ב שמובילה לעמוד.','החיפוש "erection telehealth" החזיר בעיקר תוספי תזונה עם עמודי "כתבה" מלאי הבטחות (L11).','המשמעות: בקטגוריה הזו ב־Meta כמעט אין עמודי נחיתה איכותיים. עמוד פרימיום יבלוט. וגם: נדרש אישור Meta למפרסמי תרופות מרשם לפני שעולים.','דפוס שחוזר אצל מותגי טלה־הלת׳: השאלה הראשונה של השאלון כבר בכניסה (L7, L8).']],en:['What Meta Ad Library showed',['Searches for "tadalafil", "sildenafil" and "PT-141" found no active US ad leading to a page.','"erection telehealth" returned mostly supplements with advertorial pages full of promises (L11).','So: quality landing pages are rare in this category on Meta. A premium page will stand out. Also: Meta prescription-drug advertiser certification is needed before launch.','A recurring telehealth pattern: the first assessment question sits in the hero (L7, L8).']]}},
+{id:'U',kind:'U',dynamic:true,he:['ב. רפרנסים שהוספנו בעצמנו','עמודים שאחד מאיתנו הוסיף דרך "הוספת רפרנס".'],en:['B. References we added','Pages one of us added through "Add a reference".']},
+{id:'C',kind:'N',he:['ג. השראה חזותית: אתרי המתחרים','דפי בית, לא עמודי נחיתה. מכאן ועד קבוצה ו לוקחים רק שפה חזותית. כאן: ממה להתרחק. שלושת הראשונים הם התבנית של הקטגוריה. Maude מראה שאפשר גם אחרת.'],en:['C. Visual inspiration: competitor sites','Home pages, not landing pages. From here to group F we take only the visual language. Here: what to move away from. The first three are the category template. Maude shows it can be done differently.']},
+{id:'D',kind:'N',he:['ד. השראה חזותית: בריאות שלא נראית קלינית','מותגי בריאות ופארמה שנראים עכשוויים ויוקרתיים, ועדיין אמינים.'],en:['D. Visual inspiration: health that does not feel clinical','Health and pharma brands that look current and premium, and still credible.']},
+{id:'E',kind:'N',he:['ה. השראה חזותית: תשוקה בלי לחשוף','בשמים, אופנה ולייפסטייל: מוכרים תשוקה בלי תוכן מיני. בדיוק מה ש־"Desire. Pleasure." צריך ומה ש־Meta מתירה.'],en:['E. Visual inspiration: desire without exposure','Fragrance, fashion and lifestyle sell desire with no sexual content. Exactly what "Desire. Pleasure." needs and what Meta allows.']},
+{id:'F',kind:'N',he:['ו. השראה חזותית: גלילה, פרלקסה וניווט','מכאן ה"וואו" והניווט שלא נראה כמו תבנית, וגם האופציה עם הפרלקסה.'],en:['F. Visual inspiration: scroll, parallax and navigation','The "wow" and non-template navigation, and the parallax option.']},
+{id:'H',kind:'H',he:['ז. מה־hub של המותג: מה שווה לשמור','סקשנים מעמוד הנחיתה הקודם ומעמודי האתר. לכל אחד המלצה: לשמור, לשנות או לוותר. "לשמור" פירושו לשמור את הרעיון, לא את המראה.'],en:['G. From the brand hub: what to keep','Sections from the earlier landing page and the website pages. Each has a recommendation: keep, change or drop. "Keep" means keep the idea, not the look.']}];
+
+/* [id, group, name, url, srcLabel, shots[[file,cap,tall]], pick, he{w,t,a|r}, en{w,t,a|r}] */
+var R=[
+['L1','L','Eight Sleep · Snoring','https://www.eightsleep.com/snoring/','eightsleep.com/snoring',[['lp-eight_snore-d','d'],['lp-eight_snore-m','m'],['lp-eight_snore-full','full',1]],1,
+ {w:'עמוד לבעיה אחת, אישית ומביכה: נחירות. "Snore less", זוג במיטה, דוח לילה מהאפליקציה, איך זה עובד, ושוב כפתור.',t:'המבנה הכי קרוב ל־ED: בעיה רגישה שמסופרת ברוגע, דרך הזוג ולא דרך הבעיה. ממשק כהוכחה. קצב מובייל של תמונה, משפט, תמונה.',a:'באנר המבצע העונתי שיושב עכשיו מעל העמוד.'},
+ {w:'A page for one personal, awkward problem: snoring. "Snore less", a couple in bed, a nightly report from the app, how it works, and the button again.',t:'The closest structure to ED: a sensitive problem told calmly, through the couple, not the problem. Product UI as proof. A mobile rhythm of image, line, image.',a:'The seasonal sale banner currently sitting on top.'}],
+['L2','L','Eight Sleep · Pod prospecting','https://www.eightsleep.com/pod-prospecting/','eightsleep.com/pod-prospecting',[['lp-eight_pod-d','d'],['lp-eight_pod-m','m'],['lp-eight_pod-full','full',1]],0,
+ {w:'עמוד לקהל קר: "A smart sleep system for any bed", כרטיסי תכונות עם צילומי חיים, נקודות שלוחצים עליהן על המוצר.',t:'נקודות אינטראקטיביות על אובייקט (אצלנו: הטבלייה ושלושת הרכיבים). צילומי חיים בתוך כרטיסי תכונות.',a:'לוגואים של עיתונות ודירוג כוכבים.'},
+ {w:'A cold-traffic page: "A smart sleep system for any bed", feature cards with lifestyle photos, clickable hotspots on the product.',t:'Interactive hotspots on an object (for us: the tablet and its three ingredients). Lifestyle photos inside feature cards.',a:'Press logos and star ratings.'}],
+['L3','L','AG1 Pro · Pro performance','https://drinkag1.com/pro-performance/','drinkag1.com/pro-performance',[['lp-ag1-d','d'],['lp-ag1-m','m'],['lp-ag1-full','full',1]],1,
+ {w:'"Built for High Performers". באמצע העמוד: "3 ingredients you should know", לשוניות 01, 02, 03 עם צילום מאקרו לכל רכיב.',t:'שלושה רכיבים בלשוניות: בדיוק המבנה של UM Intense (טדלפיל, PT-141, אוקסיטוצין). שפת "ביצועים" לגברים.',a:'מחיר וקופה כבר בכניסה. ירוק ניאון.'},
+ {w:'"Built for High Performers". Mid-page: "3 ingredients you should know", tabs 01, 02, 03 with a macro photo per ingredient.',t:'Three ingredients in tabs: exactly the UM Intense structure (tadalafil, PT-141, oxytocin). A "performance" voice for men.',a:'Price and checkout in the hero. Neon green.'}],
+['L4','L','Ridge · 6 reasons','https://ridge.com/pages/tech-MKBHD-6RLP','ridge.com/pages/tech-MKBHD-6RLP',[['lp-ridge-d','d'],['lp-ridge-m','m'],['lp-ridge-full','full',1]],0,
+ {w:'עמוד "סיבות": כותרות צרות וגדולות באותיות גדולות, צילום מוצר ביד, כל סיבה היא פרק.',t:'קצב של פרקים קצרים עם כותרת חזקה. טיפוגרפיה שיש בה עמדה.',a:'ממליץ מפורסם, שעון ספירה לאחור.'},
+ {w:'A "reasons" page: big condensed caps headlines, product in hand, each reason a chapter.',t:'A rhythm of short chapters with strong headlines. Type with attitude.',a:'Celebrity endorser, countdown timer.'}],
+['L5','L','Function Health · Membership','https://www.functionhealth.com/function-membership','functionhealth.com/function-membership',[['lp-function-d','d'],['lp-function-m','m'],['lp-function-full','fulld',1]],0,
+ {w:'פורטרט של גבר ועליו כרטיסי נתונים מהאפליקציה. מתחת: שלבים, מה בודקים, שאלות.',t:'אדם אמיתי עם שכבת ממשק מעליו: מראה מה קורה אחרי הלחיצה.',a:'מחיר בכניסה. עמוד ארוך מאוד.'},
+ {w:'A portrait of a man with app data cards over it. Below: steps, what is tested, FAQ.',t:'A real person with a UI layer on top: shows what happens after the click.',a:'Price in the hero. A very long page.'}],
+['L6','L','WHOOP · Join','https://join.whoop.com/','join.whoop.com',[['lp-whoop-d','d'],['lp-whoop-m','m'],['lp-whoop-full','full',1]],0,
+ {w:'עמוד הצטרפות שבנוי כמסלול: בראש העמוד ארבעה שלבים ממוספרים במקום תפריט.',t:'ניווט שהוא התקדמות: הכותרת העליונה מראה איפה אתה בדרך לשאלון.',a:'טבלאות מחיר ומבצע.'},
+ {w:'A join page built as a path: four numbered steps at the top instead of a menu.',t:'Navigation as progress: the header shows where you are on the way to the assessment.',a:'Price tables and the sale.'}],
+['L7','L','Hims · Peptides+','https://www.hims.com/lp/pep-start-peptides','hims.com/lp/pep-start-peptides',[['lp-hims-d','dOnly'],['lp-hims-full','fulld',1]],1,
+ {w:'צילום אחד חזק של גבר, ולצידו השאלה הראשונה של השאלון עם "Yes" ו־"No" ופס התקדמות 1, 2, 3.',t:'השאלון מתחיל כבר בכניסה: הלחיצה הראשונה היא תשובה, לא "Get started". מעולה למדד שלנו, התחלות שאלון.',a:'תגית "Compounded", המראה הכללי של Hims.'},
+ {w:'One strong photo of a man, and beside it the first assessment question with "Yes" and "No" and a 1, 2, 3 progress bar.',t:'The assessment starts in the hero: the first click is an answer, not "Get started". Great for our metric, assessment starts.',a:'The "Compounded" badge, the general Hims look.'}],
+['L8','L','Henry Meds · Weight loss','https://henrymeds.com/landing/weight-loss/a/q-b','henrymeds.com/landing/weight-loss',[['lp-henry-d','d'],['lp-henry-m','m'],['lp-henry-full','full',1]],0,
+ {w:'כרטיס שאלה בתוך הכניסה, ארבע תשובות, ושורה "Your answers are private".',t:'שאלה ראשונה בכניסה, עם שורת פרטיות קטנה מתחתיה.',a:'Trustpilot, "100,000+ patients", הבטחות תוצאה.'},
+ {w:'A question card in the hero, four answers, and a "Your answers are private" line.',t:'First question in the hero, with a small privacy line under it.',a:'Trustpilot, "100,000+ patients", outcome promises.'}],
+['L9','L','LELO · Unlock collection','https://feel.lelovibes.com/unlock-collection/','feel.lelovibes.com/unlock-collection',[['lp-lelo-d','d'],['lp-lelo-m','m'],['lp-lelo-full','full',1]],1,
+ {w:'מסך אחד: סאטן שחור, "Ready To Unlock Your Deepest Desires?", מילה אחת בצבע, כפתור אחד, "18+".',t:'תשוקה דרך חומר בלבד, וזה עובר את Meta. מילה אחת בצבע. פעולה אחת.',a:'"נעילה" של התוכן. העמוד שלנו צריך מידע ובטיחות.'},
+ {w:'One screen: black satin, "Ready To Unlock Your Deepest Desires?", one word in colour, one button, "18+".',t:'Desire through material only, and it passes Meta. One word in colour. One action.',a:'Gating the content. Our page needs information and safety.'}],
+['L10','L','Momentous · Men who lift','https://buy.livemomentous.com/pages/mens-listicle-lifting','buy.livemomentous.com/pages/mens-listicle-lifting',[['lp-momentous-d','d'],['lp-momentous-m','m'],['lp-momentous-full','full',1]],0,
+ {w:'כתבה של "5 סיבות" לגברים: שחור וכתום, מספרים 01 עד 05 גדולים, צילום אמיתי לכל סיבה.',t:'מספרים גדולים כעוגן לכל פרק, וצילום אמיתי לכל פרק. אנרגיה בלי צעקה.',a:'ציטוטי מומחים וספורטאים, כוכבים.'},
+ {w:'A "5 reasons" piece for men: black and orange, big 01 to 05 numbers, a real photo per reason.',t:'Big numbers anchoring each chapter, a real photo for each. Energy without shouting.',a:'Expert and athlete quotes, stars.'}],
+['L11','L','Aurivita · ED advertorial','https://aurivita.co/pages/erectile-dysfunction-ldp','aurivita.co/pages/erectile-dysfunction-ldp',[['lp-aurivita-d','d'],['lp-aurivita-m','m'],['lp-aurivita-full','full',1]],0,
+ {w:'ככה נראה רוב ה־ED ב־Meta: כתבת תוסף, איורי כלי דם, הנחת 70%, הרבה הבטחות.',t:'כלום. זה הרפרנס־נגד: ממה צריך להיראות הכי רחוק.',a:'הכול: הבטחות, איורים רפואיים, הנחות, "Struggling with ED?".'},
+ {w:'What most ED looks like on Meta: a supplement advertorial, blood-vessel illustrations, 70% off, many promises.',t:'Nothing. This is the anti-reference: what we must look furthest from.',a:'All of it: promises, medical illustrations, discounts, "Struggling with ED?".'}],
+['L12','L','Thrive Medicine · ED video','https://app.thrivemedicineclinic.net/ed-vsl-briefing','app.thrivemedicineclinic.net/ed-vsl-briefing',[['lp-thrive-d','d'],['lp-thrive-m','m'],['lp-thrive-full','full',1]],0,
+ {w:'קליניקה ל־ED: כהה, וידאו מכירה של רופא, ומתחתיו טופס עם השאלה הראשונה. ממוקד עיר אחת.',t:'רק את הרעיון של שאלה ראשונה מתחת לסרטון קצר.',a:'המראה, וידאו מכירה ארוך, "When the Pill Stops Working".'},
+ {w:'An ED clinic: dark, a doctor sales video, and a form with the first question below it. Targets one city.',t:'Only the idea of a first question under a short video.',a:'The look, the long sales video, "When the Pill Stops Working".'}],
+
+['1','C','Hims','https://www.hims.com/','hims.com',[['hims']],0,{w:'המתחרה הגדול. רשת כרטיסים, מוצרים בהדמיה, בז׳ חמים.',t:'רק את המהירות שבה מגיעים לכפתור.',a:'רשת כרטיסים, המוצר כגיבור, פסי מבצע.'},{w:'The big competitor. A card grid, rendered products, warm beige.',t:'Only how fast you reach the button.',a:'Card grid, product as hero, sale bars.'}],
+['2','C','Ro','https://ro.co/','ro.co',[['ro']],0,{w:'אותה רשת, עם ידוען ותגיות אמון.',t:'שום דבר חזותי.',a:'"Trusted by millions", ידוענים, כרטיסים בגדלים שונים.'},{w:'The same grid, with a celebrity and trust badges.',t:'Nothing visual.',a:'"Trusted by millions", celebrities, mixed-size cards.'}],
+['3','C','Rugiet','https://www.rugiet.com/','rugiet.com',[['rugiet']],0,{w:'ריברנד מ־2026 שמנסה לצאת מהמראה הגנרי. צילום רחב אחד וכותרת חזקה.',t:'תמונה רחבה אחת שמחזיקה את כל הכניסה.',a:'פופאפ הנחה, צילום שנראה כמו סטוק, כוכבי Trustpilot.'},{w:'A 2026 rebrand trying to leave the generic look. One wide photo and a strong headline.',t:'One wide image carrying the whole hero.',a:'Discount pop-up, stock-looking photo, Trustpilot stars.'}],
+['4','C','Maude','https://getmaude.com/','getmaude.com',[['maude']],0,{w:'מותג אינטימיות שעשה את זה בטעם. בורדו עמוק, טבע דומם של חפצים, אותיות קטנות.',t:'חושניות דרך חפצים וצבע, בלי גוף. צבע כהה ובטוח בעצמו.',a:'תפריט של חנות.'},{w:'An intimacy brand done with taste. Deep oxblood, still life of objects, lowercase.',t:'Sensuality through objects and colour, no bodies. A confident dark colour.',a:'The shop menu.'}],
+['5','D','Function Health','https://www.functionhealth.com/','functionhealth.com',[['function']],0,{w:'צילום מגזיני בתנועה, כותרת צרה וכבדה, פס מספרים.',t:'אנרגיה ועמדה. טיפוגרפיה צרה שיש בה אגרוף. פס עובדות קצר.',a:'באנרים של מבצע.'},{w:'Editorial photo in motion, a heavy condensed headline, a numbers strip.',t:'Energy and attitude. Condensed type with punch. A short facts strip.',a:'Sale banners.'}],
+['6','D','Neko Health','https://www.nekohealth.com/','nekohealth.com',[['neko'],['neko-2','scroll']],0,{w:'סריף אלגנטי, גווני עור חמים, תקריבים של מרקמים. גלילה רגועה.',t:'קרבה דרך תקריבים (עור, בד, יד). שקט.',a:'מעברי הצבע הפסטליים.'},{w:'Elegant serif, warm skin tones, texture close-ups. Calm scrolling.',t:'Closeness through close-ups (skin, fabric, a hand). Quiet.',a:'The pastel gradients.'}],
+['7','D','Seed','https://seed.com/','seed.com',[['seed']],0,{w:'טבע דומם ירוק כהה באור אחד. מדע שנראה פרימיום.',t:'צילום מוצר דרמטי באור אחד, אם מראים מוצר בכלל.',a:'"קח את השאלון וקבל הנחה".'},{w:'A dark-green still life in one light. Science that looks premium.',t:'Dramatic single-light product photography, if we show a product at all.',a:'"Take the quiz for a discount".'}],
+['8','D','Polpharma Biologics','https://www.polpharmabiologics.com/','polpharmabiologics.com · Awwwards Site of the Day, 25 Nov 2026',[['polpharma']],1,{w:'חברת פארמה. רעיון אחד (וריאציה מבוקרת, כדורי זכוכית) הפך לכל שפת העמוד.',t:'פארמה שמרגישה כמו אמנות. צורה אחת שמובילה את כל העמוד: אצלנו הקפסולה.',a:'להעתיק את הבועות עצמן.'},{w:'A pharma company. One idea (controlled variation, glass spheres) became the whole page language.',t:'Pharma that feels like art. One shape leading the whole page: for us, the capsule.',a:'Copying the bubbles themselves.'}],
+['9','E','Eight Sleep','https://www.eightsleep.com/','eightsleep.com',[['eightsleep']],1,{w:'וילון קטיפה בבורדו, אור תיאטרלי, כותרת סריף. מוצר ביצועים לגברים, מוצג כמו תכשיט.',t:'תשוקה דרך חומר, צבע ואור. דרמה במקום קליניקה.',a:'מסגור של מבצע חג.'},{w:'An oxblood velvet curtain, theatrical light, a serif headline. A performance product for men shown like jewellery.',t:'Desire through material, colour and light. Drama instead of clinic.',a:'Holiday-sale framing.'}],
+['10','E','Byredo','https://www.byredo.com/','byredo.com',[['byredo']],0,{w:'וידאו במסך מלא, לוגו גדול, תפריט שקט בפינה.',t:'כניסה של וידאו. ניווט שמתחבא עד שצריך אותו.',a:'חלונות קופצים של חנות.'},{w:'Full-screen video, a big logo, a quiet corner menu.',t:'A video hero. Navigation that hides until needed.',a:'Shop pop-ups.'}],
+['11','E','Jacquemus','https://www.jacquemus.com/','jacquemus.com',[['jacquemus']],1,{w:'מסך מפוצל לשתי תמונות, צבע חם ורווי, רגעים לא מבוימים, שובבות.',t:'כיוון הצילום: חם, חושני, ספונטני, צבעוני. הפיצול לשני רגעים.',a:'חשיפת גוף ברמה של אופנה (בעייתי ב־Meta).'},{w:'A split screen of two photos, warm saturated colour, unstaged moments, playfulness.',t:'Photo direction: warm, sensual, spontaneous, colourful. The split into two moments.',a:'Fashion-level skin (a problem on Meta).'}],
+['12','E','Aesop','https://www.aesop.com/','aesop.com',[['aesop']],0,{w:'חיבוק, רוך, טיפוגרפיה מאופקת. תחכום שקט.',t:'קרבה ורוך בצילום. רגעי אושר קטנים.',a:'תפריט־על צפוף.'},{w:'An embrace, tenderness, restrained type. Quiet sophistication.',t:'Closeness and tenderness in photos. Small moments of happiness.',a:'A dense mega-menu.'}],
+['13','E','Equinox','https://www.equinox.com/','equinox.com',[['equinox'],['equinox-2','scroll']],0,{w:'שחור, אותיות גדולות ובטוחות, "It\'s Not Fitness. It\'s Life."',t:'ביטחון, ניגודיות, שפת ביצועים. צילום אדריכלי של אור.',a:'קלישאות של גוף בחדר כושר.'},{w:'Black, big confident caps, "It\'s Not Fitness. It\'s Life."',t:'Confidence, contrast, performance language. Architectural photos of light.',a:'Gym-body clichés.'}],
+['14','E','Hinge','https://hinge.co/','hinge.co',[['hinge'],['hinge-2','scroll']],1,{w:'זוגות אמיתיים, אור טבעי, מקומות יומיומיים.',t:'הרף לצילום של "החיים עצמם": קרבה, צחוק, רגע אמיתי.',a:'רמזים של אפליקציית היכרויות.'},{w:'Real couples, natural light, everyday places.',t:'The bar for "life itself" photography: closeness, laughter, a real moment.',a:'Dating-app cues.'}],
+['15','F','Break Point','https://www.breakpoint-club.com/','breakpoint-club.com · Awwwards',[['breakpoint'],['breakpoint-2','scroll']],1,{w:'מועדון טניס במיאמי. וידאו עם כותרת ענקית, ואחריו פסקת מניפסט שנחשפת מילה אחרי מילה בגלילה, ושורת מספרים.',t:'חשיפת הטקסט של העמוד בגלילה, כמו מניפסט. שורת עובדות קצרה.',a:'התלת־ממד הכבד (איטי בדפדפן של Meta).'},{w:'A Miami tennis club. Video with a huge headline, then a manifesto paragraph revealed word by word on scroll, and a numbers row.',t:'Revealing the page copy on scroll, like a manifesto. A short facts row.',a:'The heavy 3D (slow in the Meta browser).'}],
+['16','F','Casa Momo','https://www.casamomo.at/','casamomo.at · Awwwards Honorable Mention',[['casamomo'],['casamomo-2','scroll']],0,{w:'מילים ענקיות שמפוצלות בין הפינות, אור ערב חם, טקסט שגדל בגלילה.',t:'טיפוגרפיה כאדריכלות. החום של אור ערב.',a:'הסריף הדקורטיבי.'},{w:'Huge words split across the corners, warm evening light, text that grows on scroll.',t:'Type as architecture. The warmth of evening light.',a:'The decorative serif.'}],
+['17','F','Igloo Inc','https://www.igloo.inc/','igloo.inc',[['igloo'],['igloo-2','scroll']],0,{w:'עולם תלת־ממדי שמטיילים בו בגלילה. כל גלילה היא מעבר לחדר הבא.',t:'פרלקסה כמסע בתוך מרחב. כל שלב בדרך הוא תחנה. תוויות קטנות שמנווטות.',a:'הקור והטכנולוגיה. משקל כבד לטלפון.'},{w:'A 3D world you travel through by scrolling. Each scroll moves to the next room.',t:'Parallax as a journey through a space. Each step is a station. Small navigating labels.',a:'The cold tech feel. Heavy for phones.'}],
+['18','F','Apple AirPods Pro 3','https://www.apple.com/airpods-pro/','apple.com/airpods-pro',[['apple']],1,{w:'סצנות שמתקדמות עם הגלילה, וניווט פנימי דביק עם כפתור Buy שתמיד שם.',t:'ניווט פנימי חכם לעמוד אחד, ו־"Start assessment" שתמיד זמין. רגע אחד שהגלילה "מריצה".',a:'המראה הלבן והטכני.'},{w:'Scenes that advance with scroll, and a sticky in-page nav with an always-there Buy button.',t:'Smart in-page navigation for one page, and an always-available "Start assessment". One scroll-driven moment.',a:'The white technical look.'}],
+['19','F','Gentle Monster','https://www.gentlemonster.com/','gentlemonster.com',[['gentlemonster'],['gentlemonster-2','scroll']],0,{w:'חפץ אחד ענק שמסתובב ומשנה צבע וזווית בגלילה.',t:'חפץ אחד שמשתנה בגלילה: אצלנו הקפסולה או הטבלייה שמתפרקת לשלושה רכיבים.',a:'חלון בחירת מדינה.'},{w:'One huge object that rotates and changes colour and angle on scroll.',t:'One object transforming on scroll: for us, the capsule or tablet splitting into three ingredients.',a:'The country picker.'}],
+
+['H1','H','קפסולה שמתמלאת לפי השלבים / Capsule that fills by step',null,null,[['hub-lp-02']],1,{w:'From your phone to your door. הקפסולה מתמלאת בכל שלב.',r:['keep','לשמור, בעיצוב חדש. האינטראקציה הכי "שלנו". יכולה להיות רגע החתימה של העמוד.']},{w:'From your phone to your door. The capsule fills at each step.',r:['keep','Keep, redesigned. The most "ours" interaction. Could be the page\'s signature moment.']}],
+['H2','H','מתג Daily / As needed',null,null,[['hub-lp-04']],0,{w:'Daily, or only when you need it. נקודות לימי השבוע.',r:['change','לשנות. האינטראקציה טובה. נשאיר רק אם יש לה תוכן בטקסט של UM Intense.']},{w:'Daily, or only when you need it. Dots for the week.',r:['change','Change. A good interaction. Keep only if the UM Intense copy needs it.']}],
+['H3','H','ציר הדרך עם זמנים / Journey timeline',null,null,[['hub-journey']],1,{w:'Left to right, start to first delivery. תחנות עם זמנים.',r:['keep','לשמור. בסיס טבעי לאופציה עם הפרלקסה: כל תחנה היא סצנה.']},{w:'Left to right, start to first delivery. Stations with timings.',r:['keep','Keep. A natural base for the parallax option: each station a scene.']}],
+['H4','H','The assessment, in one minute',null,null,[['hub-lp-03']],0,{w:'וידאו של השאלון בטלפון ושל מה שמגיע הביתה.',r:['keep','לשמור את הרעיון. מראה ולא מבטיח. צריך וידאו אמיתי או הדגמה מונפשת.']},{w:'A video of the assessment on a phone and what arrives at home.',r:['keep','Keep the idea. Shows rather than promises. Needs real video or an animated demo.']}],
+['H5','H','זוג בתוך מסגרת קפסולה / Couple in a capsule frame',null,null,[['hub-couple-capsule']],1,{w:'You don\'t have to figure it out alone. הקפסולה ממסגרת את הקרבה.',r:['keep','לשמור את הרעיון. הקפסולה כחלון לרגע של קרבה, בצילום חדש ובגודל גדול יותר.']},{w:'You don\'t have to figure it out alone. The capsule frames closeness.',r:['keep','Keep the idea. The capsule as a window onto closeness, with a new photo, larger.']}],
+['H6','H','הכניסות הקיימות / Current heroes',null,null,[['hub-lp-00'],['hub-home-hero']],0,{w:'טקסט מצד אחד, תמונה מהצד השני, כפתור צהוב, שורת אמון.',r:['drop','לוותר על המבנה, זו התבנית. אפשר לשמור את החום של האור.']},{w:'Text on one side, image on the other, yellow button, trust row.',r:['drop','Drop the structure, it is the template. The warm light can stay.']}],
+['H7','H','פס ה־provider / Provider band',null,null,[['hub-lp-07']],0,{w:'A licensed provider reads every assessment.',r:['change','לשנות. חובה בעמוד. צריך פורטרט טוב יותר ועיצוב שלא נראה כמו כרטיס עובד.']},{w:'A licensed provider reads every assessment.',r:['change','Change. Required on the page. Needs a better portrait and a design that is not an ID card.']}],
+['H8','H','קריאה לפעולה בסוף / Final call to action',null,null,[['hub-lp-10']],0,{w:'Take the next step, privately.',r:['change','לשנות. הרעיון טוב, הביצוע שטוח. סגירה טובה מחזירה את רגע החתימה.']},{w:'Take the next step, privately.',r:['change','Change. Good idea, flat execution. A good close returns to the signature moment.']}],
+['H9','H','שאלות ותשובות / FAQ',null,null,[['hub-lp-09']],0,{w:'כותרת וכפתור בצד אחד, אקורדיון בצד השני.',r:['keep','לשמור את המבנה. העיצוב יבוא מהכיוון החדש.']},{w:'Heading and button on one side, accordion on the other.',r:['keep','Keep the structure. The look comes from the new direction.']}],
+['H10','H','Important safety information',null,null,[['hub-lp-11']],0,{w:'שלוש עמודות לכל רכיב.',r:['keep','לשמור את המבנה. חובה. רק הטקסט ישתנה לרכיבים של UM Intense.']},{w:'Three columns per ingredient.',r:['keep','Keep the structure. Required. Only the text changes to the UM Intense ingredients.']}],
+['H11','H','כרטיסי מוצר / Product cards',null,null,[['hub-lp-05']],0,{w:'Options a provider may consider.',r:['drop','לוותר על המראה. קליני ותבניתי. שלושת הרכיבים יכולים להופיע אחרת (ראו 19).']},{w:'Options a provider may consider.',r:['drop','Drop the look. Clinical and templated. The three ingredients can appear differently (see 19).']}],
+['H12','H','What members say (demo)',null,null,[['hub-lp-06']],0,{w:'ציטוטים לדוגמה.',r:['drop','לוותר. לא ממציאים ביקורות. נחזיר כשיהיו ציטוטים אמיתיים ומאושרים.']},{w:'Sample quotes.',r:['drop','Drop. No invented reviews. Return when there are real, approved quotes.']}],
+['H13','H','One clear price',null,null,[['hub-lp-08']],0,{w:'לשוניות של 1, 3 ו־6 חודשים.',r:['drop','לוותר כרגע. בעמוד הזה לא מוצג מחיר.']},{w:'Tabs for 1, 3 and 6 months.',r:['drop','Drop for now. This page shows no price.']}],
+['H14','H','שורת האמון / Trust row',null,null,[['hub-lp-00']],0,{w:'Online assessment · Licensed U.S. providers · Discreet delivery.',r:['keep','לשמור את התוכן, לא את הפס. אולי כחלק משורת עובדות כמו ב־15.']},{w:'Online assessment · Licensed U.S. providers · Discreet delivery.',r:['keep','Keep the content, not the strip. Maybe as part of a facts row like 15.']}]
+];
+
+/* ---------- state ---------- */
+var lang='he', filter='all', db=null, user=null, myId=null, canWrite=false, dbState='loading';
+var mine={}, allVotes={}, allRefs={}, nameCache={}, LKEY='um-share-lang', FKEY='um-share-filter', MKEY='um-share-mine', RKEY='um-share-refs';
+var STANDALONE=!(window.claude && window.claude.use);
+function localAdd(){return dbState==='off'}
+function goOff(){clearTimeout(timer); dbState='off'; myId='local'; var it=[]; try{it=JSON.parse(localStorage.getItem(RKEY)||'[]')||[]}catch(e){it=[]} allRefs={local:{items:Array.isArray(it)?it:[]}}; render()}
+try{var sl=localStorage.getItem(LKEY); if(sl==='he'||sl==='en') lang=sl; else lang=(navigator.language||'').toLowerCase().indexOf('he')===0?'he':'en';}catch(e){lang=(navigator.language||'').toLowerCase().indexOf('he')===0?'he':'en'}
+try{var sf=localStorage.getItem(FKEY); if(/^(all|L|N|H|U)$/.test(sf)) filter=sf;}catch(e){}
+try{mine=JSON.parse(localStorage.getItem(MKEY)||'{}')||{}}catch(e){mine={}}
+function t(k){return UI[lang][k]}
+function el(tag,cls,txt){var e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e}
+function kindOf(id){return id[0]==='L'?'L':(id[0]==='H'?'H':(id[0]==='U'?'U':'N'))}
+function opts(k){return k==='H'?[['yes',t('keep')],['maybe',t('change')],['no',t('drop')]]:[['yes',t('yes')],['maybe',t('maybe')],['no',t('no')]]}
+function safeUrl(u){return (typeof u==='string' && /^https:\/\/[^\s]+$/i.test(u))?u:null}
+
+/* ---------- static UI ---------- */
+function applyStatic(){
+  document.documentElement.lang=lang; document.body.dir=lang==='he'?'rtl':'ltr';
+  document.querySelectorAll('[data-t]').forEach(function(n){var v=t(n.dataset.t); if(n.tagName==='OPTION'||n.tagName==='BUTTON'||n.tagName==='SPAN'&&n.closest('label')) n.textContent=v; else n.innerHTML=v;});
+  document.querySelectorAll('.lang button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.lang===lang?'true':'false')});
+  var how=document.getElementById('how'); how.innerHTML=''; t('how').forEach(function(s){var li=el('li'); li.innerHTML=s; how.appendChild(li)});
+  var lg=document.getElementById('legend'); lg.innerHTML=''; t('legend').forEach(function(x){var li=el('li'); li.appendChild(el('span','kind k-'+x[0],x[1])); li.appendChild(document.createTextNode(x[2])); lg.appendChild(li)});
+  var nl=document.getElementById('nextList'); nl.innerHTML=''; t('next').forEach(function(s){nl.appendChild(el('li',null,s))});
+  document.getElementById('lbclose').textContent=t('close');
+  document.getElementById('copy').textContent=t('copy');
+  document.getElementById('send').textContent=t('send');
+}
+
+/* ---------- rows ---------- */
+function buildShots(r){
+  var shots=r[5], box=el('div','shots'+(shots.length===3?' n3':(shots.length===2?' n2':'')));
+  shots.forEach(function(s){
+    var f=el('figure'), b=el('button'), img=el('img'); b.type='button'; b.dataset.full='img/'+s[0]+'.jpg'; if(s[2]) b.dataset.tall='1';
+    img.src='img/'+s[0]+'.jpg'; img.loading='lazy'; img.alt=r[2]+(s[1]?' · '+t('cap')[s[1]]:''); b.setAttribute('aria-label',t('zoom')+img.alt);
+    b.appendChild(img); f.appendChild(b); if(s[1] && (shots.length>1 || s[1]!=='d')) f.appendChild(el('figcaption',null,t('cap')[s[1]])); box.appendChild(f);
+  });
+  return box;
+}
+function voteBox(id,k){
+  var box=el('div','vote'); box.setAttribute('role','group'); box.dataset.id=id;
+  box.appendChild(el('span','vl',t('yourChoice')));
+  opts(k).forEach(function(o){var b=el('button','v',o[1]); b.type='button'; b.dataset.v=o[0]; b.setAttribute('aria-pressed',mine[id]===o[0]?'true':'false'); b.addEventListener('click',function(){castVote(id,o[0])}); box.appendChild(b)});
+  box.appendChild(el('div','who'));
+  return box;
+}
+function buildRow(r){
+  var id=r[0], k=kindOf(id), tx=r[lang==='he'?7:8], row=el('article','row k-'+k+(r[6]?' is-pick':'')); row.dataset.id=id; row.dataset.kind=k;
+  row.appendChild(el('div','num',id)); row.appendChild(buildShots(r));
+  var info=el('div','info'), h=el('h3'); h.appendChild(el('span','kind k-'+k,t('kind'+k)));
+  if(r[3]){var a=el('a',null,r[2]); a.href=r[3]; a.target='_blank'; a.rel='noopener'; h.appendChild(a)} else h.appendChild(document.createTextNode(r[2]));
+  if(r[6]) h.appendChild(el('span','pickmark',t('pickMark'))); info.appendChild(h);
+  if(r[4]) info.appendChild(el('p','src',r[4]));
+  info.appendChild(el('p','what',tx.w));
+  if(tx.r){var p=el('p','rec'), cut=tx.r[1].indexOf('.')+1; p.appendChild(el('b',null,tx.r[1].slice(0,cut)+' ')); p.appendChild(document.createTextNode(tx.r[1].slice(cut).trim())); info.appendChild(p)}
+  else {var dl=el('dl','tt'); dl.appendChild(el('dt','take',t('take'))); dl.appendChild(el('dd',null,tx.t)); dl.appendChild(el('dt','avoid',t('avoid'))); dl.appendChild(el('dd',null,tx.a)); info.appendChild(dl)}
+  row.appendChild(info); row.appendChild(voteBox(id,k)); return row;
+}
+function buildUserRows(container){
+  var list=[];
+  Object.keys(allRefs).forEach(function(uid){(allRefs[uid].items||[]).forEach(function(it){list.push({uid:uid,it:it})})});
+  list.sort(function(a,b){return String(a.it.at||'').localeCompare(String(b.it.at||''))});
+  if(!list.length){container.appendChild(el('p','what',t('gUempty'))); return}
+  list.forEach(function(x,i){
+    var it=x.it, id='U'+(i+1)+'-'+String(x.uid).slice(-6)+'-'+String(it.id||'').slice(0,8), vid='U:'+x.uid+':'+it.id, k='U';
+    var row=el('article','row k-U'); row.dataset.id=vid; row.dataset.kind='U'; row.dataset.sub=it.kind==='L'?'L':'N';
+    row.appendChild(el('div','num','U'+(i+1)));
+    var lc=el('div','linkcard'), url=safeUrl(it.url), dom='';
+    try{dom=url?new URL(url).hostname.replace(/^www\./,''):''}catch(e){}
+    lc.appendChild(el('span','dom',dom||'?'));
+    if(url){var a=el('a',null,url); a.href=url; a.target='_blank'; a.rel='noopener'; lc.appendChild(a)}
+    row.appendChild(lc);
+    var info=el('div','info'), h=el('h3'); h.appendChild(el('span','kind k-U',t('kindU'))); h.appendChild(el('span','kind k-'+(it.kind==='L'?'L':'N'),t(it.kind==='L'?'kindL':'kindN')));
+    if(url){var a2=el('a',null,(it.title||dom).slice(0,80)); a2.href=url; a2.target='_blank'; a2.rel='noopener'; h.appendChild(a2)} else h.appendChild(document.createTextNode(String(it.title||'').slice(0,80)));
+    info.appendChild(h);
+    if(it.note) info.appendChild(el('p','what',String(it.note).slice(0,600)));
+    var by=el('p','added-by'); by.dataset.uid=x.uid; by.textContent=t('addedBy')+nameOf(x.uid); info.appendChild(by);
+    if(x.uid===myId && (canWrite||localAdd())){var d=el('button','del',t('del')); d.type='button'; d.addEventListener('click',function(){removeRef(it.id)}); info.appendChild(d)}
+    row.appendChild(info); row.appendChild(voteBox(vid,k)); container.appendChild(row);
+  });
+}
+function render(){
+  var gm=document.getElementById('groups'); gm.innerHTML='';
+  GROUPS.forEach(function(g){
+    var sec=el('section','group'); sec.dataset.g=g.id; var head=el('div','ghead'+(g.strong?' strong':'')), tg=g[lang];
+    var h2=el('h2',null,tg[0]); if(g.kind==='N'){h2.appendChild(el('span','visual-only',t('kindN')))} head.appendChild(h2); head.appendChild(el('p',null,tg[1])); sec.appendChild(head);
+    if(g.insight){var ins=g.insight[lang], box=el('div','insight'); box.appendChild(el('h3',null,ins[0])); var ul=el('ul'); ins[1].forEach(function(s){ul.appendChild(el('li',null,s))}); box.appendChild(ul); sec.appendChild(box)}
+    if(g.dynamic) buildUserRows(sec); else R.filter(function(r){return r[1]===g.id}).forEach(function(r){sec.appendChild(buildRow(r))});
+    gm.appendChild(sec);
+  });
+  buildFilter(); applyFilter(); paintVotes(); paintStatus(); paintSum();
+}
+function buildFilter(){
+  var f=document.getElementById('filter'); f.innerHTML=''; f.appendChild(el('span','fl',t('show')));
+  var cnt={all:0,L:0,N:0,H:0,U:0}; document.querySelectorAll('.row').forEach(function(r){cnt[r.dataset.kind]++; cnt.all++});
+  [['all','fAll'],['L','fL'],['N','fN'],['H','fH'],['U','fU']].forEach(function(x){var b=el('button','chipbtn',t(x[1])); b.type='button'; b.dataset.f=x[0]; b.appendChild(el('span','c',String(cnt[x[0]]))); b.setAttribute('aria-pressed',filter===x[0]?'true':'false'); b.addEventListener('click',function(){filter=x[0]; try{localStorage.setItem(FKEY,filter)}catch(e){} applyFilter()}); f.appendChild(b)});
+  var add=el('button','addbtn',t('addBtn')); add.type='button'; add.id='addOpen'; add.hidden=!(canWrite||localAdd()); add.addEventListener('click',openAdd); f.appendChild(add);
+}
+function applyFilter(){
+  document.querySelectorAll('.filter .chipbtn').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.f===filter?'true':'false')});
+  document.querySelectorAll('section.group').forEach(function(sec){
+    var rows=sec.querySelectorAll('.row'), any=false;
+    rows.forEach(function(r){var show=filter==='all'||r.dataset.kind===filter||(r.dataset.kind==='U'&&r.dataset.sub===filter); r.hidden=!show; if(show) any=true});
+    sec.hidden = sec.dataset.g==='U' ? !(filter==='all'||filter==='U'||any) : !any;
+  });
+}
+
+/* ---------- votes ---------- */
+function nameOf(uid){ if(uid===myId) return t('you'); var n=nameCache[uid]; return n||t('someone') }
+function paintVotes(){
+  document.querySelectorAll('.vote').forEach(function(box){
+    var id=box.dataset.id; box.querySelectorAll('button.v').forEach(function(b){b.setAttribute('aria-pressed',mine[id]===b.dataset.v?'true':'false')});
+    var who=box.querySelector('.who'); who.innerHTML='';
+    var labels={}; opts(box.closest('.row').dataset.kind).forEach(function(o){labels[o[0]]=o[1]});
+    Object.keys(allVotes).forEach(function(uid){var v=(allVotes[uid].items||{})[id]; if(v==='yes'||v==='maybe'||v==='no'){var s=el('span',v,nameOf(uid)+': '+labels[v]); who.appendChild(s)}});
+  });
+  document.querySelectorAll('.added-by').forEach(function(p){p.textContent=t('addedBy')+nameOf(p.dataset.uid)});
+}
+function paintStatus(){
+  var st=document.getElementById('status'), voters=Object.keys(allVotes).filter(function(u){return Object.keys(allVotes[u].items||{}).length});
+  if(dbState==='loading'){st.textContent=t('stLoading')}
+  else if(dbState==='on' && canWrite){st.innerHTML=t('stOn'); st.appendChild(document.createTextNode(t('stVoters')+(voters.length?voters.map(nameOf).join(', '):'0')))}
+  else if(dbState==='on'){st.innerHTML=t('stRead'); if(voters.length) st.appendChild(document.createTextNode(' '+t('stVoters')+voters.map(nameOf).join(', ')))}
+  else st.innerHTML=t(STANDALONE?'stWeb':'stOff');
+  document.getElementById('copy').hidden = (dbState==='on' && canWrite);
+  document.getElementById('send').hidden = !(STANDALONE && dbState==='off');
+}
+function refLabel(uid,rid){var it=((allRefs[uid]||{}).items||[]).filter(function(x){return x.id===rid})[0]; return it?('"'+String(it.title||it.url).slice(0,40)+'"'):'U'}
+function summaryText(){
+  var by={}; Object.keys(mine).forEach(function(id){var v=mine[id], p=id.split(':'); (by[v]=by[v]||[]).push(p[0]==='U'?refLabel(p[1],p[2]):id)});
+  var parts=[]; [['yes','yes'],['maybe','maybe'],['no','no']].forEach(function(x){if(by[x[0]]) parts.push(t(x[1])+': '+by[x[0]].join(', '))});
+  return parts.join(' · ');
+}
+function fullMessage(){
+  var lines=[t('sendSubj'),'',summaryText()||t('sumNone')], mineRefs=((allRefs[myId]||{}).items||[]);
+  if(mineRefs.length){lines.push('',t('addedRefs')); mineRefs.forEach(function(it){lines.push('- '+(it.title?it.title+' · ':'')+it.url+(it.note?' · '+it.note:''))})}
+  return lines.join('\n');
+}
+function paintSum(){var s=summaryText(); document.getElementById('sum').textContent=s?t('sumMine')+s:t('sumNone')}
+var writeTimer=null;
+function castVote(id,v){
+  if(mine[id]===v) delete mine[id]; else mine[id]=v;
+  try{localStorage.setItem(MKEY,JSON.stringify(mine))}catch(e){}
+  if(dbState==='on' && myId && canWrite){allVotes[myId]={items:Object.assign({},mine)}; clearTimeout(writeTimer); writeTimer=setTimeout(saveVotes,500)}
+  paintVotes(); paintStatus(); paintSum();
+}
+function saveVotes(){
+  db.doc('votes/'+myId).set({items:mine,at:new Date().toISOString()}).catch(function(e){ if(e&&e.code==='invalid_argument'){canWrite=false; render()} });
+}
+
+/* ---------- added references ---------- */
+var dlg=document.getElementById('addDlg'), form=document.getElementById('addForm'), err=document.getElementById('fErr');
+function saveRefs(cur){
+  if(dbState==='on' && canWrite) return db.doc('refs/'+myId).set({items:cur});
+  allRefs[myId]={items:cur}; try{localStorage.setItem(RKEY,JSON.stringify(cur))}catch(e){} render(); return Promise.resolve();
+}
+function openAdd(){ if(!(canWrite||localAdd())) return; form.reset(); err.textContent=''; dlg.showModal(); document.getElementById('fUrl').focus() }
+document.getElementById('fCancel').addEventListener('click',function(){dlg.close()});
+form.addEventListener('submit',function(ev){
+  ev.preventDefault(); var url=document.getElementById('fUrl').value.trim();
+  if(!safeUrl(url)){err.textContent=t('errUrl'); return}
+  var item={id:Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),url:url,title:document.getElementById('fTitle').value.trim().slice(0,80),kind:document.getElementById('fKind').value==='L'?'L':'N',note:document.getElementById('fNote').value.trim().slice(0,600),at:new Date().toISOString()};
+  var cur=((allRefs[myId]||{}).items||[]).slice(); cur.push(item);
+  saveRefs(cur).then(function(){dlg.close()}).catch(function(e){err.textContent=(e&&e.code==='quota_exceeded')?t('errFull'):t('errSave')});
+});
+function removeRef(rid){
+  var cur=((allRefs[myId]||{}).items||[]).filter(function(x){return x.id!==rid});
+  saveRefs(cur).catch(function(){});
+}
+document.getElementById('send').addEventListener('click',function(){
+  var msg=fullMessage();
+  if(navigator.share){navigator.share({title:t('sendSubj'),text:msg}).catch(function(){})}
+  else {location.href='mailto:?subject='+encodeURIComponent(t('sendSubj'))+'&body='+encodeURIComponent(msg)}
+});
+
+/* ---------- lightbox ---------- */
+var lb=document.getElementById('lb'), lbimg=document.createElement('img'); lb.appendChild(lbimg);
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.shots button'); if(!b) return; lbimg.src=b.dataset.full; lbimg.alt=b.querySelector('img').alt; lb.classList.toggle('tall',!!b.dataset.tall); lb.showModal(); lb.scrollTop=0});
+document.getElementById('lbclose').addEventListener('click',function(){lb.close()});
+lb.addEventListener('click',function(e){if(e.target===lb) lb.close()});
+
+/* ---------- copy fallback ---------- */
+document.getElementById('copy').addEventListener('click',function(){
+  var txt=fullMessage(), btn=this, sum=document.getElementById('sum');
+  function sel(){var r=document.createRange(); r.selectNodeContents(sum); var s=getSelection(); s.removeAllRanges(); s.addRange(r); btn.textContent=t('selectManual')}
+  try{navigator.clipboard.writeText(txt).then(function(){btn.textContent=t('copied'); setTimeout(function(){btn.textContent=t('copy')},1800)},sel)}catch(e){sel()}
+});
+
+/* ---------- language ---------- */
+document.querySelectorAll('.lang button').forEach(function(b){b.addEventListener('click',function(){lang=b.dataset.lang; try{localStorage.setItem(LKEY,lang)}catch(e){} applyStatic(); render()})});
+
+/* ---------- boot ---------- */
+applyStatic(); render();
+var timer=setTimeout(function(){ if(dbState==='loading') goOff() },10000);
+function resolveNames(){
+  if(!user) return; var ids=Object.keys(allVotes).concat(Object.keys(allRefs)).filter(function(u){return u!==myId && !nameCache[u]});
+  if(!ids.length) return;
+  user.profiles(ids).then(function(ps){ids.forEach(function(u){var p=ps&&ps[u]; if(p&&p.name) nameCache[u]=p.name}); paintVotes(); paintStatus()}).catch(function(){});
+}
+if(window.claude && window.claude.use){
+  Promise.all([window.claude.use('db'),window.claude.use('user')]).then(function(res){
+    db=res[0]; user=res[1];
+    if(!db){goOff(); return}
+    var idP=user?user.id():Promise.resolve(null), wP=user?user.can('data.write'):Promise.resolve(null);
+    Promise.all([idP,wP]).then(function(v){
+      myId=v[0]; canWrite=!!myId && v[1]!==false;
+      db.collection('votes').onSnapshot(function(snap){
+        clearTimeout(timer); dbState='on'; var nv={}; snap.docs.forEach(function(d){var x=d.data(); if(x&&x.items&&typeof x.items==='object') nv[d.id]={items:x.items}}); allVotes=nv;
+        if(myId && allVotes[myId]){mine=Object.assign({},allVotes[myId].items); try{localStorage.setItem(MKEY,JSON.stringify(mine))}catch(e){}}
+        else if(myId && canWrite && Object.keys(mine).length){allVotes[myId]={items:Object.assign({},mine)}; saveVotes()}
+        resolveNames(); buildFilter(); applyFilter(); paintVotes(); paintStatus(); paintSum();
+      },function(){goOff()});
+      db.collection('refs').onSnapshot(function(snap){
+        var nr={}; snap.docs.forEach(function(d){var x=d.data(); if(x&&Array.isArray(x.items)) nr[d.id]={items:x.items.filter(function(i){return i&&typeof i==='object'})}}); allRefs=nr;
+        resolveNames(); render();
+      },function(){});
+    });
+  }).catch(function(){goOff()});
+} else { goOff(); }
+})();
+</script>
+
+</body>
+</html>
